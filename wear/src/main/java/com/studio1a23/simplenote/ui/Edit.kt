@@ -3,7 +3,6 @@ package com.studio1a23.simplenote.ui
 import android.app.Application
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -24,16 +23,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.tooling.preview.devices.WearDevices
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -41,10 +39,9 @@ import androidx.wear.compose.material3.EdgeButton
 import com.studio1a23.simplenote.R
 import com.studio1a23.simplenote.viewModel.MainViewModel
 
-@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> Unit) {
-    val columnState = rememberScalingLazyListState()
+    val columnState = rememberScalingLazyListState(initialCenterItemIndex = 0)
     val savedValue = remember {
         mutableStateOf(
             TextFieldValue(
@@ -63,23 +60,20 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
 
     ScreenScaffold(
         scrollState = columnState,
-        contentPadding = PaddingValues(16.dp, 48.dp),
-        edgeButtonSpacing = 0.dp,
+        timeText = { ListTimeText(columnState) },
         edgeButton = {
-        EdgeButton(
-            onClick = {
+            EdgeButton(onClick = {
                 viewModel.saveNote(savedValue.value.text)
                 onSave()
-            },
-        ) {
-            Icon(
-                imageVector = Icons.Default.Done,
-                contentDescription = stringResource(R.string.button_save),
-                modifier = Modifier.size(ButtonDefaults.IconSize),
-            )
-        }
-    }) {
-        contentPadding ->
+            }) {
+                Icon(
+                    imageVector = Icons.Default.Done,
+                    contentDescription = stringResource(R.string.button_save),
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+            }
+        },
+    ) { contentPadding ->
         ScalingLazyColumn(
             state = columnState,
             modifier = Modifier.fillMaxSize(),
@@ -126,9 +120,8 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
                 }
             }
             item {
-                CompactButton(
-                    colors = ButtonDefaults.outlinedButtonColors(),
-                    border = ButtonDefaults.outlinedButtonBorder(true),
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         viewModel.saveNote(savedValue.value.text)
                         onChangeNoteType()
@@ -138,7 +131,9 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
                         stringResource(
                             R.string.note_type_format,
                             stringResource(numberFormats.getOrDefault(viewModel.noteType.value, R.string.note_type_text)),
-                        )
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
