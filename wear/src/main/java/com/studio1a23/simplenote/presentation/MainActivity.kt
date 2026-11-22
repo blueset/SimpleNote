@@ -12,7 +12,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,25 +36,24 @@ import androidx.navigation.NavOptions
 import androidx.navigation.createGraph
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.ListHeader
-import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
-import androidx.wear.compose.material3.CompactButton
-import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import androidx.wear.tooling.preview.devices.WearDevices
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
-import com.google.android.horologist.compose.layout.AppScaffold
 import com.studio1a23.simplenote.R
 import com.studio1a23.simplenote.presentation.theme.SimpleNoteTheme
 import com.studio1a23.simplenote.ui.Edit
 import com.studio1a23.simplenote.ui.EditNoteType
+import com.studio1a23.simplenote.ui.ListTimeText
 import com.studio1a23.simplenote.ui.NoteHistory
 import com.studio1a23.simplenote.viewModel.MainViewModel
 
@@ -104,7 +102,7 @@ fun WearApp(
     viewModel: MainViewModel,
 ) {
     SimpleNoteTheme {
-        AppScaffold() {
+        AppScaffold {
             swipeDismissableNavController.setLifecycleOwner(LocalLifecycleOwner.current)
             swipeDismissableNavController.setViewModelStore(LocalViewModelStoreOwner.current!!.viewModelStore)
             swipeDismissableNavController.graph = remember {
@@ -142,23 +140,14 @@ fun WearApp(
     }
 }
 
-@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun Greeting(noteContent: String, onNavEdit: () -> Unit = {}, onNavHistory: () -> Unit = {}) {
-    val columnState = rememberScalingLazyListState()
-    ScreenScaffold(
-        columnState,
-        contentPadding = PaddingValues(16.dp, 16.dp),
-        edgeButtonSpacing = 8.dp,
-        edgeButton = {
-            EdgeButton(onClick = onNavEdit) { Text(stringResource(R.string.button_edit)) }
-        }
-    ) {
-        contentPadding ->
+    val columnState = rememberScalingLazyListState(initialCenterItemIndex = 0)
+    ScreenScaffold(columnState, timeText = { ListTimeText(columnState) }) { contentPadding ->
         ScalingLazyColumn(
             state = columnState,
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             contentPadding = contentPadding,
             autoCentering = null,
         ) {
@@ -190,12 +179,14 @@ fun Greeting(noteContent: String, onNavEdit: () -> Unit = {}, onNavHistory: () -
                 }
             }
             item {
-                CompactButton(
-                    onClick = onNavHistory,
-                    colors = ButtonDefaults.outlinedButtonColors(),
-                    border = ButtonDefaults.outlinedButtonBorder(true),
-                    modifier = Modifier.padding(0.dp)
-                ) { Text(stringResource(R.string.button_history)) }
+                OutlinedButton(onClick = onNavHistory, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.button_history), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                }
+            }
+            item {
+                Button(onClick = onNavEdit, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.button_edit), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                }
             }
         }
     }

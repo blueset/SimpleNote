@@ -19,7 +19,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.ListHeader
@@ -30,7 +29,6 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.tooling.preview.devices.WearDevices
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.studio1a23.simplenote.R
 import com.studio1a23.simplenote.data.NoteHistory
 import com.studio1a23.simplenote.viewModel.MainViewModel
@@ -43,39 +41,36 @@ fun NoteHistory(
     HistoryList(history = history.value.sortedByDescending { it.timestamp })
 }
 
-@OptIn(ExperimentalHorologistApi::class)
 @Composable
 fun HistoryList(history: List<NoteHistory>) {
     val columnState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
 
-    AppScaffold {
-        ScreenScaffold(columnState, modifier = Modifier.padding(bottom = 24.dp)) { contentPadding ->
-            TransformingLazyColumn(
-                state = columnState,
-                contentPadding = contentPadding,
-                modifier = Modifier.fillMaxSize()
-            ) {
+    ScreenScaffold(columnState, timeText = { ListTimeText(columnState) }) { contentPadding ->
+        TransformingLazyColumn(
+            state = columnState,
+            contentPadding = contentPadding,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            item {
+                ListHeader { Text(stringResource(R.string.title_edit_history)) }
+            }
+            items(history.count()) { idx ->
+                NoteCard(
+                    history[idx],
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec)
+                )
+            }
+            if (history.isEmpty()) {
                 item {
-                    ListHeader { Text(stringResource(R.string.title_edit_history)) }
-                }
-                items(history.count()) { idx ->
-                    NoteCard(
-                        history[idx],
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec)
+                    Text(
+                        text = stringResource(R.string.no_history),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(16.dp)
                     )
-                }
-                if (history.isEmpty()) {
-                    item {
-                        Text(
-                            text = stringResource(R.string.no_history),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
                 }
             }
         }
