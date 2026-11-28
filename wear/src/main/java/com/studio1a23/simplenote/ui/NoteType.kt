@@ -44,10 +44,13 @@ fun EditNoteType(
     ScreenScaffold(columnState, timeText = { ListTimeText(columnState) }) { contentPadding ->
         TransformingLazyColumn(
             state = columnState,
-            contentPadding = contentPadding,
+            contentPadding = contentPadding.withListEdgePadding(top = ListEdgeItem.Header, bottom = ListEdgeItem.Surface),
         ) {
             item {
-                ListHeader {
+                ListHeader(
+                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                ) {
                     Text(stringResource(R.string.note_type))
                 }
             }

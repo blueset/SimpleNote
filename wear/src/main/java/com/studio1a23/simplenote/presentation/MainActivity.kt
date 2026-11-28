@@ -34,8 +34,8 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptions
 import androidx.navigation.createGraph
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.Card
@@ -44,7 +44,10 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
@@ -53,8 +56,10 @@ import com.studio1a23.simplenote.R
 import com.studio1a23.simplenote.presentation.theme.SimpleNoteTheme
 import com.studio1a23.simplenote.ui.Edit
 import com.studio1a23.simplenote.ui.EditNoteType
+import com.studio1a23.simplenote.ui.ListEdgeItem
 import com.studio1a23.simplenote.ui.ListTimeText
 import com.studio1a23.simplenote.ui.NoteHistory
+import com.studio1a23.simplenote.ui.withListEdgePadding
 import com.studio1a23.simplenote.viewModel.MainViewModel
 
 class MainActivity : ComponentActivity() {
@@ -142,17 +147,19 @@ fun WearApp(
 
 @Composable
 fun Greeting(noteContent: String, onNavEdit: () -> Unit = {}, onNavHistory: () -> Unit = {}) {
-    val columnState = rememberScalingLazyListState(initialCenterItemIndex = 0)
+    val columnState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
     ScreenScaffold(columnState, timeText = { ListTimeText(columnState) }) { contentPadding ->
-        ScalingLazyColumn(
+        TransformingLazyColumn(
             state = columnState,
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding = contentPadding,
-            autoCentering = null,
+            contentPadding = contentPadding.withListEdgePadding(top = ListEdgeItem.Header, bottom = ListEdgeItem.Surface),
         ) {
             item {
-                ListHeader {
+                ListHeader(
+                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                ) {
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.labelSmall,
@@ -160,7 +167,12 @@ fun Greeting(noteContent: String, onNavEdit: () -> Unit = {}, onNavHistory: () -
                 }
             }
             item {
-                Card(onClick = {}, enabled = false) {
+                Card(
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                ) {
                     Column(
                         verticalArrangement = Arrangement.Center,
                         modifier = Modifier
@@ -179,12 +191,20 @@ fun Greeting(noteContent: String, onNavEdit: () -> Unit = {}, onNavHistory: () -
                 }
             }
             item {
-                OutlinedButton(onClick = onNavHistory, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = onNavHistory,
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                ) {
                     Text(stringResource(R.string.button_history), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
             }
             item {
-                Button(onClick = onNavEdit, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onNavEdit,
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                ) {
                     Text(stringResource(R.string.button_edit), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
             }

@@ -49,11 +49,16 @@ fun HistoryList(history: List<NoteHistory>) {
     ScreenScaffold(columnState, timeText = { ListTimeText(columnState) }) { contentPadding ->
         TransformingLazyColumn(
             state = columnState,
-            contentPadding = contentPadding,
+            contentPadding = contentPadding.withListEdgePadding(top = ListEdgeItem.Header, bottom = ListEdgeItem.Surface),
             modifier = Modifier.fillMaxSize()
         ) {
             item {
-                ListHeader { Text(stringResource(R.string.title_edit_history)) }
+                ListHeader(
+                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                ) {
+                    Text(stringResource(R.string.title_edit_history))
+                }
             }
             items(history.count()) { idx ->
                 NoteCard(
