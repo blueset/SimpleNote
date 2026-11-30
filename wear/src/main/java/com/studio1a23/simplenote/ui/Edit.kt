@@ -3,9 +3,12 @@ package com.studio1a23.simplenote.ui
 import android.app.Application
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,16 +35,20 @@ import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.tooling.preview.devices.WearDevices
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import com.studio1a23.simplenote.R
 import com.studio1a23.simplenote.viewModel.MainViewModel
 
 @Composable
 fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> Unit) {
-    val columnState = rememberScalingLazyListState(initialCenterItemIndex = 0)
+    val columnState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
     val savedValue = remember {
         mutableStateOf(
             TextFieldValue(
@@ -62,10 +69,18 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
         scrollState = columnState,
         timeText = { ListTimeText(columnState) },
         edgeButton = {
-            EdgeButton(onClick = {
-                viewModel.saveNote(savedValue.value.text)
-                onSave()
-            }) {
+            EdgeButton(
+                onClick = {
+                    viewModel.saveNote(savedValue.value.text)
+                    onSave()
+                },
+                modifier = Modifier.scrollable(
+                    columnState,
+                    orientation = Orientation.Vertical,
+                    reverseDirection = true,
+                    overscrollEffect = rememberOverscrollEffect(),
+                ),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Done,
                     contentDescription = stringResource(R.string.button_save),
@@ -74,11 +89,10 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
             }
         },
     ) { contentPadding ->
-        ScalingLazyColumn(
+        TransformingLazyColumn(
             state = columnState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = contentPadding,
-            autoCentering = null,
+            contentPadding = contentPadding.withListEdgePadding(top = ListEdgeItem.Surface, bottom = ListEdgeItem.Surface),
         ) {
             item {
                 val keyboardController = LocalSoftwareKeyboardController.current
@@ -87,9 +101,10 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
                     onClick = {
                         focusRequester.requestFocus()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     contentPadding = ButtonDefaults.ContentPadding,
+                    transformation = SurfaceTransformation(transformationSpec),
                 ) {
                     BasicTextField(
                         value = savedValue.value,
@@ -121,7 +136,8 @@ fun Edit(viewModel: MainViewModel, onSave: () -> Unit, onChangeNoteType: () -> U
             }
             item {
                 OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
                     onClick = {
                         viewModel.saveNote(savedValue.value.text)
                         onChangeNoteType()
